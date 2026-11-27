@@ -18,8 +18,12 @@ namespace MathExercises
     /// </summary>
     public partial class MainWindow : Window
     {
-        private int ExceriseNumber = 0;
-        private int count = 0;
+        int ExceriseNumber = 0;
+        int count = 0;
+        int countMistake = 0;
+        double trueAns;
+
+        int corrects = 0;
 
         public MainWindow()
         {
@@ -62,39 +66,72 @@ namespace MathExercises
 
         private void checkButton_Click(object sender, RoutedEventArgs e)
         {
-            int ans = int.Parse(Answer.Text);
+            double ans = double.Parse(Answer.Text);
             char charChar = char.Parse(sign.Text);
 
             int num1a = int.Parse(randomNum1.Text);
             int num2a = int.Parse(randomNum2.Text);
             int savedCount = count;
-            int countMistake = 0;
-
+            trueAns = 0;
+         
             switch (charChar)
             {
                 case '+':
                     if (ans == num1a + num2a)
+                    { 
+                        trueAns = num1a + num2a;
                         count++;
+                    }
                     break;
 
                 case '-':
                     if (ans == num1a - num2a)
+                    {
+                        trueAns = num1a - num2a;
                         count++;
+                    }
                     break;
+
 
                 case '*':
                     if (ans == num1a * num2a)
+                    {
+                        trueAns = num1a * num2a;
                         count++;
+                    }
                     break;
 
+
                 case '/':
-                    if (ans == (double)num1a / num2a)
-                        count++;
+                    //if (num1a > num2a)
+                  //  {
+                        if (ans == Math.Round((double)num1a / num2a, 2))
+                        {
+                            trueAns = Math.Round((double)num1a / num2a, 2);
+                            count++;
+                        }
+                  //  }
+                //    else if (num1a < num2a)
+                 //   {
+                    //    if (ans == Math.Round((double)num2a / num1a, 2))
+                    //    {
+                     //       trueAns = (double)num2a / num1a;
+                     //       count++;
+                    //    }
+                 //   }
                     break;
+
+            }
+
+            if (countMistake == 2)
+            {
+                mistake(sender, e);
+                checkButton.Visibility = Visibility.Collapsed;
             }
             if (count - 1 == savedCount)
             {
                 isCorrect.Text = "CORRECT";
+                corrects++;
                 isCorrect.Visibility = Visibility.Visible;
                 contButton.Visibility = Visibility.Visible;
             }
@@ -103,11 +140,9 @@ namespace MathExercises
                 isCorrect.Text = "WRONG TRY AGAIN";
                 isCorrect.Visibility = Visibility.Visible;
                 Answer.Text = "";
+                countMistake++;
 
             }
-            if (countMistake >= 3)
-                WindowStartupLocation = WindowStartupLocation.CenterScreen;
-
         }
 
         private void contButton_Click(object sender, RoutedEventArgs e)
@@ -134,7 +169,7 @@ namespace MathExercises
             grade.Visibility = Visibility.Visible;
             isCorrect.Visibility = Visibility.Collapsed;
             contButton.Visibility = Visibility.Collapsed;
-            grade.Text = "הציון שלך הוא " + count * 10;
+            grade.Text = "הציון שלך הוא " + (corrects * 10 - countMistake);
             restart.Visibility = Visibility.Visible;
 
 
@@ -142,6 +177,7 @@ namespace MathExercises
 
         private void restart_Click(object sender, RoutedEventArgs e)
         {
+            restart.Visibility = Visibility.Collapsed;
             ExceriseNumber = 0;
             grade.Visibility = Visibility.Collapsed;
 
@@ -149,6 +185,16 @@ namespace MathExercises
         }
 
 
+        private void mistake(object sender, RoutedEventArgs e)
+        {
+            isCorrect.Text = "WRONG TRY sss";
+            contButton.Visibility = Visibility.Visible;
+        }
+
+
+
+
         // 13/11/26 you were trying to make the "stop after 3 tries" work and u couldnt u failure also for infinite numbers after 0 no worky
+        // 27/11/26 it finally stops after 3 tries, and rounds it to 0.xx . gotta figure out the / thing cuz it weird. and how to make it show answer.
     }
 }
